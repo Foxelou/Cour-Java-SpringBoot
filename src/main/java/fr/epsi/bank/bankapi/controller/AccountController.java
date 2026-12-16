@@ -5,12 +5,13 @@ import fr.epsi.bank.bankapi.service.AccountService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/accounts")
-class AccountController {
+public class AccountController {
 
     private final AccountService service;
 
@@ -48,5 +49,19 @@ class AccountController {
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }
+
+    // Deposit and withdraw
+
+    @PostMapping("/{id}/deposit")
+    public Account deposit(@PathVariable Long id, @RequestBody AmountRequest request) {
+        return service.deposit(id, request);
+    }
+
+    @PostMapping("/{id}/withdraw")
+    public Account withdraw(@PathVariable Long id, @RequestBody AmountRequest request) {
+        return service.withdraw(id, request);
+    }
+
+    public record AmountRequest(BigDecimal amount) { }
 
 }
