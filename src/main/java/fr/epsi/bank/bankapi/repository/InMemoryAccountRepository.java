@@ -32,6 +32,10 @@ public class InMemoryAccountRepository {
         return account;
     }
 
+    public void delete(Long id) {
+        accounts.remove(id);
+    }
+
     public Long getNextInt() {
         return Long.valueOf(accounts.size() + 1);
     }

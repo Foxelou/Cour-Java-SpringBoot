@@ -21,7 +21,7 @@ public class AccountService {
         return repository.findAll();
     }
 
-    public Account findByID(Long id) {
+    public Account findById(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Compte introuvable (id : " + id + " )"));
@@ -33,6 +33,12 @@ public class AccountService {
 
     public Account create(AccountRequest account) {
         return repository.save(new Account(repository.getNextInt(), account.iban(), account.ownerName(), BigDecimal.ZERO));
+    }
+
+    public void delete(Long id) {
+        if (findById(id) != null) {
+            repository.delete(id);
+        }
     }
 
 }

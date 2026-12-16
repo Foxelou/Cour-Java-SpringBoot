@@ -30,12 +30,24 @@ public class Account {
         return iban;
     }
 
+    public void setIban(String iban) {
+        this.iban = iban;
+    }
+
     public String getOwnerName() {
         return ownerName;
     }
 
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
+    }
+
     public BigDecimal getBalance() {
         return balance;
+    }
+
+    public void setBalance(BigDecimal balance) {
+        this.balance = balance;
     }
 
     public void setId(Long id) {
