@@ -1,12 +1,11 @@
 package fr.epsi.bank.bankapi.controller;
 
-import fr.epsi.bank.bankapi.model.Account;
+import fr.epsi.bank.bankapi.dto.Account;
 import fr.epsi.bank.bankapi.service.AccountService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -14,14 +13,12 @@ import java.util.List;
 class AccountController {
 
     private final AccountService service;
-    ArrayList<Account> accounts = new ArrayList<>();
 
     AccountController(AccountService service) {
         this.service = service;
     }
 
-
-    @GetMapping("/")
+    @GetMapping()
     public List<Account> accounts() {
         return service.list();
     }
@@ -31,7 +28,7 @@ class AccountController {
         return service.findById(id);
     }
 
-    @PostMapping("")
+    @PostMapping()
     public ResponseEntity<Account> create(AccountService.AccountRequest request) {
         Account account = service.create(request);
         URI location = URI.create("/api/accounts/" + account.getId());
@@ -39,8 +36,7 @@ class AccountController {
     }
 
     @PutMapping("/{id}") // PUT /api/books/4
-    public Account update(@PathVariable Long id,
-                       @RequestBody AccountService.AccountRequest request) {
+    public Account update(@PathVariable Long id, @RequestBody AccountService.AccountRequest request) {
         Account account = service.findById(id);
         account.setIban(request.iban());
         account.setOwnerName(request.ownerName());
@@ -52,7 +48,5 @@ class AccountController {
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }
-
-    public record MessageResponse(String... message) { }
 
 }

@@ -1,4 +1,4 @@
-package fr.epsi.bank.bankapi.model;
+package fr.epsi.bank.bankapi.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

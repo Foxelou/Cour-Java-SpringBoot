@@ -1,6 +1,6 @@
 package fr.epsi.bank.bankapi.service;
 
-import fr.epsi.bank.bankapi.model.Account;
+import fr.epsi.bank.bankapi.dto.Account;
 import fr.epsi.bank.bankapi.repository.InMemoryAccountRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,9 +22,7 @@ public class AccountService {
     }
 
     public Account findById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Compte introuvable (id : " + id + " )"));
+        return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Compte introuvable (id : " + id + " )"));
     }
 
     public record AccountRequest(String iban, String ownerName) {
