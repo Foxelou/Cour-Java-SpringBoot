@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 public class Account {
 
     @JsonProperty
-    private long id;
+    private Long id;
     @JsonProperty
     private String iban;
     @JsonProperty
@@ -15,14 +15,14 @@ public class Account {
     @JsonProperty
     private BigDecimal balance;
 
-    public Account(long id, String iban, String ownerName, BigDecimal balance) {
+    public Account(Long id, String iban, String ownerName, BigDecimal balance) {
         this.id = id;
         this.iban = iban;
         this.ownerName = ownerName;
         this.balance = balance;
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
@@ -36,5 +36,9 @@ public class Account {
 
     public BigDecimal getBalance() {
         return balance;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 }

@@ -1,43 +1,41 @@
 package fr.epsi.bank.bankapi.controller;
 
 import fr.epsi.bank.bankapi.model.Account;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.server.ResponseStatusException;
+import fr.epsi.bank.bankapi.service.AccountService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/")
 class AccountController {
 
+    private final AccountService service;
     ArrayList<Account> accounts = new ArrayList<>();
 
-    AccountController() {
-        this.accounts.add(new Account(1, "FR76-0001", "Jake", BigDecimal.valueOf(100)));
-        this.accounts.add(new Account(2, "FR76-0002", "John", BigDecimal.valueOf(150)));
-        this.accounts.add(new Account(3, "FR76-0003", "Jane", BigDecimal.valueOf(90)));
-
+    AccountController(AccountService service) {
+        this.service = service;
     }
 
 
     @GetMapping("/api/accounts")
     public List<Account> accounts() {
-        return this.accounts;
+        return service.list();
     }
 
     @GetMapping("/api/accounts/{id}")
     public Account accountById(@PathVariable long id) {
-        return accounts.stream().filter(account -> account.getId() == id).findFirst()
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Compte introuvable (id :" + id + ")"
-                ));
+        return service.findByID(id);
+    }
+
+    @PostMapping("/api/accounts")
+    public ResponseEntity<Account> create(AccountService.AccountRequest request) {
+        Account account = service.create(request);
+        URI location = URI.create("/api/accounts/" + account.getId());
+        return ResponseEntity.created(location).body(account);
     }
 
     public record MessageResponse(String... message) { }
