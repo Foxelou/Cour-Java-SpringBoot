@@ -2,8 +2,12 @@ package fr.epsi.bank.bankapi.controller;
 
 import fr.epsi.bank.bankapi.dto.Account;
 import fr.epsi.bank.bankapi.service.AccountService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -30,14 +34,14 @@ public class AccountController {
     }
 
     @PostMapping()
-    public ResponseEntity<Account> create(AccountService.AccountRequest request) {
+    public ResponseEntity<Account> create(@Valid AccountRequest request) {
         Account account = service.create(request);
         URI location = URI.create("/api/accounts/" + account.getId());
         return ResponseEntity.created(location).body(account);
     }
 
     @PutMapping("/{id}") // PUT /api/books/4
-    public Account update(@PathVariable Long id, @RequestBody AccountService.AccountRequest request) {
+    public Account update(@PathVariable Long id, @Valid @RequestBody AccountRequest request) {
         Account account = service.findById(id);
         account.setIban(request.iban());
         account.setOwnerName(request.ownerName());
@@ -49,6 +53,13 @@ public class AccountController {
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }
+
+    public record AccountRequest(
+            @NotBlank(message = "L'iban est obligatoire (iban)")
+            String iban,
+            @NotBlank(message = "Le nom est obligatoire (ownerName)")
+            String ownerName
+    ) { }
 
     // Deposit and withdraw
 
@@ -62,6 +73,9 @@ public class AccountController {
         return service.withdraw(id, request);
     }
 
-    public record AmountRequest(BigDecimal amount) { }
-
+    public record AmountRequest(
+            @Positive(message = "Le montant doit etre positif et supérieur a zéro")
+            @NotNull(message = "Un montant est obligatoire (amount)")
+            BigDecimal amount
+    ) { }
 }

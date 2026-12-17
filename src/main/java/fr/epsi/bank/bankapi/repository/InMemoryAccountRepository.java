@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.util.*;
 
 @Repository
+@Deprecated(forRemoval = true)
 public class InMemoryAccountRepository {
     private final Map<Long, Account> accounts = new LinkedHashMap<>();
 

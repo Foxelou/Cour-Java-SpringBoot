@@ -1,17 +1,25 @@
 package fr.epsi.bank.bankapi.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 
+@Entity
 public class Account {
 
+    @Id
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
     @JsonProperty
     private Long id;
+
+    @Column(unique = true)
     @JsonProperty
     private String iban;
+
     @JsonProperty
     private String ownerName;
+
     @JsonProperty
     private BigDecimal balance;
 
@@ -21,6 +29,8 @@ public class Account {
         this.ownerName = ownerName;
         this.balance = balance;
     }
+
+    public Account() { }
 
     public Long getId() {
         return id;
