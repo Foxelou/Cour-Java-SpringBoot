@@ -1,15 +1,16 @@
 package fr.epsi.bank.bankapi.controller;
 
 import fr.epsi.bank.bankapi.dto.Account;
+import fr.epsi.bank.bankapi.dto.Offer;
 import fr.epsi.bank.bankapi.dto.Operation;
 import fr.epsi.bank.bankapi.service.AccountService;
+import fr.epsi.bank.bankapi.service.OfferService;
 import fr.epsi.bank.bankapi.service.OperationService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -21,10 +22,17 @@ public class AccountController {
 
     private final AccountService accountService;
     private final OperationService operationService;
+    private final OfferService offerService;
+    private final ResponseEntityExceptionHandler responseEntityExceptionHandler;
 
-    AccountController(AccountService accountService, OperationService operationService) {
+    AccountController(
+            AccountService accountService,
+            OperationService operationService,
+            OfferService offerService, ResponseEntityExceptionHandler responseEntityExceptionHandler) {
         this.accountService = accountService;
         this.operationService = operationService;
+        this.offerService = offerService;
+        this.responseEntityExceptionHandler = responseEntityExceptionHandler;
     }
 
     @GetMapping()
@@ -87,4 +95,25 @@ public class AccountController {
             @NotNull(message = "Un montant est obligatoire (amount)")
             BigDecimal amount
     ) { }
+
+    // Offer
+
+    @GetMapping("{id}/offers")
+    public List<Offer> offers(@PathVariable Long id) {
+        return offerService.accountListOffer(id);
+    }
+
+    @PutMapping("{id}/offers/{offerId}")
+    public ResponseEntity<Account> subscribeOffers(@PathVariable Long id, @PathVariable Long offerId) {
+        Account account = offerService.subscribeOffer(id, offerId);
+        
+        URI location = URI.create("/api/" + id + "/offers/" + offerId);
+        return ResponseEntity.created(location).body(account);
+    }
+
+    @DeleteMapping("{id}/offers/{offerId}")
+    public ResponseEntity<Void> unsubscribeOffers(@PathVariable Long id, @PathVariable Long offerId) {
+        offerService.unsubscribeOffer(id, offerId);
+        return ResponseEntity.noContent().build();
+    }
 }

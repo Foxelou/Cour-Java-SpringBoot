@@ -14,12 +14,10 @@ public class Operation {
     private OperationType operationType;
     private BigDecimal montant;
     private Instant date;
-
     @ManyToOne
     @JsonIgnore
     @JoinColumn(name = "account_id", nullable = false)
     private Account account;
-
 
     public Operation(Account account, Instant date, BigDecimal montant, OperationType operationType) {
         this.account = account;

@@ -5,32 +5,34 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 public class Account {
 
     @Id
-    //@GeneratedValue(strategy = GenerationType.IDENTITY)
     @JsonProperty
     private Long id;
-
     @Column(unique = true)
-    @JsonProperty
     private String iban;
-
-    @JsonProperty
     private String ownerName;
-
-    @JsonProperty
     private BigDecimal balance;
-
     @OneToMany(
             mappedBy = "account",
             cascade = CascadeType.REMOVE
     )
     @JsonIgnore
     private List<Operation> operations;
+    @JsonIgnore
+    @ManyToMany
+    @JoinTable(
+            name = "account_offer",
+            joinColumns = @JoinColumn(name = "account_id"),
+            inverseJoinColumns = @JoinColumn(name = "offer_id")
+    )
+    private Set<Offer> offers = new HashSet<>();
 
     public Account(Long id, String iban, String ownerName, BigDecimal balance) {
         this.id = id;
@@ -80,5 +82,19 @@ public class Account {
     public void addOperation(Operation operation) {
         operations.add(operation);
         operation.setAccount(this);
+    }
+
+    public Set<Offer> getOffers() {
+        return offers;
+    }
+
+    public void addOffer(Offer offer) {
+        this.offers.add(offer);
+        offer.getAccounts().add(this);
+    }
+
+    public void removeOffer(Offer offer) {
+        this.offers.remove(offer);
+        offer.getAccounts().remove(this);
     }
 }
