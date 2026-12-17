@@ -1,7 +1,9 @@
 package fr.epsi.bank.bankapi.controller;
 
 import fr.epsi.bank.bankapi.dto.Account;
+import fr.epsi.bank.bankapi.dto.Operation;
 import fr.epsi.bank.bankapi.service.AccountService;
+import fr.epsi.bank.bankapi.service.OperationService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.http.HttpStatus;
@@ -17,32 +19,34 @@ import java.util.List;
 @RequestMapping("/api/accounts")
 public class AccountController {
 
-    private final AccountService service;
+    private final AccountService accountService;
+    private final OperationService operationService;
 
-    AccountController(AccountService service) {
-        this.service = service;
+    AccountController(AccountService accountService, OperationService operationService) {
+        this.accountService = accountService;
+        this.operationService = operationService;
     }
 
     @GetMapping()
     public List<Account> accounts() {
-        return service.list();
+        return accountService.list();
     }
 
     @GetMapping("/{id}")
     public Account accountById(@PathVariable long id) {
-        return service.findById(id);
+        return accountService.findById(id);
     }
 
     @PostMapping()
     public ResponseEntity<Account> create(@Valid AccountRequest request) {
-        Account account = service.create(request);
+        Account account = accountService.create(request);
         URI location = URI.create("/api/accounts/" + account.getId());
         return ResponseEntity.created(location).body(account);
     }
 
     @PutMapping("/{id}") // PUT /api/books/4
     public Account update(@PathVariable Long id, @Valid @RequestBody AccountRequest request) {
-        Account account = service.findById(id);
+        Account account = accountService.findById(id);
         account.setIban(request.iban());
         account.setOwnerName(request.ownerName());
         return account; // 200 et le compte est modifié
@@ -50,7 +54,7 @@ public class AccountController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
+        accountService.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }
 
@@ -64,13 +68,18 @@ public class AccountController {
     // Deposit and withdraw
 
     @PostMapping("/{id}/deposit")
-    public Account deposit(@PathVariable Long id, @RequestBody AmountRequest request) {
-        return service.deposit(id, request);
+    public Account deposit(@PathVariable Long id, @Valid @RequestBody AmountRequest request) {
+        return operationService.deposit(id, request);
     }
 
     @PostMapping("/{id}/withdraw")
-    public Account withdraw(@PathVariable Long id, @RequestBody AmountRequest request) {
-        return service.withdraw(id, request);
+    public Account withdraw(@PathVariable Long id, @Valid @RequestBody AmountRequest request) {
+        return operationService.withdraw(id, request);
+    }
+
+    @GetMapping("{id}/operations")
+    public List<Operation> operations(@PathVariable Long id) {
+        return operationService.operations(id);
     }
 
     public record AmountRequest(

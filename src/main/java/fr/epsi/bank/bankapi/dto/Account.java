@@ -1,9 +1,11 @@
 package fr.epsi.bank.bankapi.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Entity
 public class Account {
@@ -23,6 +25,13 @@ public class Account {
     @JsonProperty
     private BigDecimal balance;
 
+    @OneToMany(
+            mappedBy = "account",
+            cascade = CascadeType.REMOVE
+    )
+    @JsonIgnore
+    private List<Operation> operations;
+
     public Account(Long id, String iban, String ownerName, BigDecimal balance) {
         this.id = id;
         this.iban = iban;
@@ -34,6 +43,10 @@ public class Account {
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getIban() {
@@ -60,7 +73,12 @@ public class Account {
         this.balance = balance;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public List<Operation> getOperations() {
+        return operations;
+    }
+
+    public void addOperation(Operation operation) {
+        operations.add(operation);
+        operation.setAccount(this);
     }
 }
